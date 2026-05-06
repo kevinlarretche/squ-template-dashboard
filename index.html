@@ -95,39 +95,46 @@
 
   /* ── KPI grid ───────────────────────────────── */
   .kpi-grid {
-    display: grid; grid-template-columns: repeat(3, 1fr);
-    gap: 14px; margin-bottom: 28px;
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    gap: 12px; margin-bottom: 28px;
   }
   .kpi {
-    padding: 22px 24px;
+    padding: 16px 18px;
     background: var(--paper-3); border: 1px solid var(--rule);
     border-radius: 4px; position: relative;
-    display: flex; flex-direction: column; gap: 6px;
+    display: flex; flex-direction: column; gap: 4px;
+    min-height: 132px;
   }
   .kpi-dot {
-    position: absolute; top: 18px; right: 18px;
-    width: 6px; height: 6px; border-radius: 50%;
+    position: absolute; top: 14px; right: 14px;
+    width: 5px; height: 5px; border-radius: 50%;
   }
   .kpi-label {
-    font-size: 11px; font-weight: 500;
+    font-size: 10.5px; font-weight: 500;
     color: var(--ink-3); letter-spacing: -0.005em;
+    margin-bottom: 4px;
   }
   .kpi-value {
-    font-size: 56px; font-weight: 600;
-    line-height: 1; letter-spacing: -0.04em;
+    font-size: 32px; font-weight: 600;
+    line-height: 1; letter-spacing: -0.03em;
     color: var(--ink);
-    display: flex; align-items: baseline; gap: 4px;
+    display: flex; align-items: baseline; gap: 2px;
   }
-  .kpi-value .unit { font-size: 22px; font-weight: 500; color: var(--teal); margin-left: 4px; }
-  .kpi-prev { font-size: 11.5px; color: var(--ink-3); font-weight: 500; margin-top: 2px; }
+  .kpi-value .unit { font-size: 14px; font-weight: 500; color: var(--teal); margin-left: 2px; }
+  .kpi-prev { font-size: 10.5px; color: var(--ink-3); font-weight: 500; margin-top: 2px; }
   .kpi-delta {
-    font-size: 12px; font-weight: 600; letter-spacing: -0.005em;
-    margin-top: 6px;
+    font-size: 11px; font-weight: 600; letter-spacing: -0.005em;
+    margin-top: 4px;
     display: inline-flex; align-items: center; gap: 4px;
   }
   .kpi-delta.up   { color: var(--teal-ink); }
   .kpi-delta.down { color: var(--burgundy); }
-  .kpi-sub { font-size: 11.5px; color: var(--ink-3); margin-top: 4px; }
+  .kpi-sub {
+    font-size: 10.5px; color: var(--ink-3); margin-top: auto;
+    padding-top: 4px;
+  }
+  @media (max-width: 1100px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 700px)  { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
 
   /* ── Biggest change hero ─────────────────────── */
   .hero {
@@ -571,19 +578,35 @@
       </div>
       <div class="kpi">
         <span class="kpi-dot" style="background: var(--teal);"></span>
+        <div class="kpi-label">Engagement rate</div>
+        <div class="kpi-value">4.8<span class="unit">×</span></div>
+        <div class="kpi-prev">was 4.2×</div>
+        <div class="kpi-delta up">▲ 14% WoW</div>
+        <div class="kpi-sub">msgs per conversation</div>
+      </div>
+      <div class="kpi">
+        <span class="kpi-dot" style="background: var(--teal);"></span>
         <div class="kpi-label">AI resolution</div>
         <div class="kpi-value">89<span class="unit">%</span></div>
         <div class="kpi-prev">was 84%</div>
         <div class="kpi-delta up">▲ 5 pts WoW</div>
-        <div class="kpi-sub">1,644 conversations resolved</div>
+        <div class="kpi-sub">1,644 resolved</div>
+      </div>
+      <div class="kpi">
+        <span class="kpi-dot" style="background: var(--teal);"></span>
+        <div class="kpi-label">Experience score</div>
+        <div class="kpi-value">82<span class="unit">%</span></div>
+        <div class="kpi-prev">was 79%</div>
+        <div class="kpi-delta up">▲ 3 pts WoW</div>
+        <div class="kpi-sub">8.8k msgs · 247 pain · 96 unanswered</div>
       </div>
       <div class="kpi">
         <span class="kpi-dot" style="background: var(--gold);"></span>
-        <div class="kpi-label">Buy intent triggered</div>
+        <div class="kpi-label">Buy intent</div>
         <div class="kpi-value">412</div>
         <div class="kpi-prev">was 287</div>
         <div class="kpi-delta up">▲ 43.5% WoW</div>
-        <div class="kpi-sub">38% CTR · ~€48k revenue impact</div>
+        <div class="kpi-sub">38% CTR · ~€48k revenue</div>
       </div>
     </div>
 
