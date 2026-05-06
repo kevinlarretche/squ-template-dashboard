@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SQU Intelligence — Aura · Week 18, 2026</title>
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@200,300,400,500,600,700&display=swap">
+<style>
+  :root {
+    --paper:    #F5F1EA;
+    --paper-2:  #EBE5D8;
+    --paper-3:  #FFFCF7;
+    --ink:      #16140F;
+    --ink-2:    #3A3730;
+    --ink-3:    #807A72;
+    --rule:     rgba(22,20,15,0.08);
+    --rule-2:   rgba(22,20,15,0.14);
+
+    /* Sentiment */
+    --teal:     #00A88A;
+    --teal-ink: #006B57;
+    --teal-bg:  rgba(0,168,138,0.10);
+    --teal-bg-2:rgba(0,168,138,0.18);
+    --gold:     #B69770;
+    --gold-bg:  rgba(182,151,112,0.14);
+    --burgundy: #8B3A3A;
+    --burgundy-bg: rgba(139,58,58,0.10);
+    --plum:     #5C3B5C;
+    --plum-bg:  rgba(92,59,92,0.10);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'General Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    font-size: 14px;
+    line-height: 1.55;
+    letter-spacing: -0.005em;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100%;
+  }
+  ::selection { background: var(--ink); color: var(--paper); }
+
+  /* Paper grain */
+  .grain {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image:
+      radial-gradient(rgba(22,20,15,0.025) 1px, transparent 1px),
+      radial-gradient(rgba(22,20,15,0.018) 1px, transparent 1px);
+    background-size: 3px 3px, 7px 7px;
+    background-position: 0 0, 1px 2px;
+  }
+  .wrap { position: relative; z-index: 1; max-width: 1320px; margin: 0 auto; padding: 36px 28px 80px; }
+
+  /* Headings & rules */
+  h1, h2, h3 { letter-spacing: -0.03em; font-weight: 600; color: var(--ink); }
+  .rule-t { border-top: 1px solid var(--rule); }
+  .rule-b { border-bottom: 1px solid var(--rule); }
+  .surface { background: var(--paper-3); border: 1px solid var(--rule); border-radius: 4px; }
+
+  /* ── Brand bar ───────────────────────────────── */
+  .brand-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-bottom: 22px; margin-bottom: 28px;
+    border-bottom: 1px solid var(--rule);
+    flex-wrap: wrap; gap: 14px;
+  }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .brand-logo {
+    width: 42px; height: 42px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .brand-logo svg { width: 100%; height: 100%; display: block; }
+  .brand-logo .logo-teal     { fill: var(--teal); }
+  .brand-logo .logo-contrast { fill: var(--ink); }
+  .brand-name { font-size: 18px; font-weight: 600; letter-spacing: -0.03em; line-height: 1; }
+  .brand-name .dim { color: var(--ink-3); font-weight: 500; margin-left: 6px; }
+  .period-sub {
+    font-size: 11px; font-weight: 500; color: var(--ink-3); letter-spacing: -0.005em;
+    margin-top: 4px;
+  }
+  .live-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 11px; font-weight: 500;
+    padding: 7px 12px; border: 1px solid var(--rule-2);
+    border-radius: 999px; color: var(--ink-2);
+    background: var(--paper-3);
+  }
+  .live-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--teal);
+    box-shadow: 0 0 0 4px rgba(0,168,138,0.12);
+  }
+
+  /* ── KPI grid ───────────────────────────────── */
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 14px; margin-bottom: 28px;
+  }
+  .kpi {
+    padding: 22px 24px;
+    background: var(--paper-3); border: 1px solid var(--rule);
+    border-radius: 4px; position: relative;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .kpi-dot {
+    position: absolute; top: 18px; right: 18px;
+    width: 6px; height: 6px; border-radius: 50%;
+  }
+  .kpi-label {
+    font-size: 11px; font-weight: 500;
+    color: var(--ink-3); letter-spacing: -0.005em;
+  }
+  .kpi-value {
+    font-size: 56px; font-weight: 600;
+    line-height: 1; letter-spacing: -0.04em;
+    color: var(--ink);
+    display: flex; align-items: baseline; gap: 4px;
+  }
+  .kpi-value .unit { font-size: 22px; font-weight: 500; color: var(--teal); margin-left: 4px; }
+  .kpi-prev { font-size: 11.5px; color: var(--ink-3); font-weight: 500; margin-top: 2px; }
+  .kpi-delta {
+    font-size: 12px; font-weight: 600; letter-spacing: -0.005em;
+    margin-top: 6px;
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .kpi-delta.up   { color: var(--teal-ink); }
+  .kpi-delta.down { color: var(--burgundy); }
+  .kpi-sub { font-size: 11.5px; color: var(--ink-3); margin-top: 4px; }
+
+  /* ── Biggest change hero ─────────────────────── */
+  .hero {
+    padding: 26px 28px;
+    background: var(--paper-3);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--teal);
+    border-radius: 4px;
+    margin-bottom: 28px;
+  }
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: 11px; font-weight: 600; letter-spacing: -0.005em;
+    color: var(--teal-ink); margin-bottom: 14px;
+  }
+  .hero-eyebrow .gold-dot {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--gold);
+  }
+  .hero-headline {
+    font-size: 19px; font-weight: 600;
+    line-height: 1.45; letter-spacing: -0.02em;
+    color: var(--ink); margin-bottom: 14px;
+  }
+  .hero-rec {
+    font-size: 13.5px; color: var(--ink-2); line-height: 1.7;
+    padding-top: 14px; border-top: 1px solid var(--rule);
+  }
+  .hero-rec strong { color: var(--ink); font-weight: 600; }
+
+  /* ── Section labels ──────────────────────────── */
+  .sec-label-row {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin-bottom: 14px; gap: 12px; flex-wrap: wrap;
+  }
+  .sec-label {
+    font-size: 11px; font-weight: 500;
+    color: var(--ink-3); letter-spacing: -0.005em;
+    display: inline-flex; align-items: center; gap: 7px;
+  }
+  .sec-label .gold-dot {
+    width: 5px; height: 5px; border-radius: 50%; background: var(--gold);
+  }
+  .sec-label-sub {
+    font-size: 11px; color: var(--ink-3); font-style: italic;
+  }
+  .section-gap { margin-bottom: 28px; }
+
+  /* ── Prioritized actions ─────────────────────── */
+  .pa-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  .pa {
+    position: relative;
+    padding: 20px 22px 18px;
+    background: var(--paper-3);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    display: flex; flex-direction: column; gap: 12px;
+    min-height: 220px;
+  }
+  .pa-corner-dot {
+    position: absolute; top: 16px; right: 16px;
+    width: 7px; height: 7px; border-radius: 50%;
+  }
+  .pa-title {
+    font-size: 14px; font-weight: 600; line-height: 1.45;
+    color: var(--ink); padding-right: 22px; letter-spacing: -0.01em;
+  }
+  .pa-body {
+    font-size: 12.5px; color: var(--ink-2); line-height: 1.6;
+  }
+  .pa-body strong { color: var(--ink); font-weight: 600; }
+  .pa-tags {
+    display: flex; gap: 6px; flex-wrap: wrap;
+    margin-top: auto; padding-top: 6px;
+  }
+  .tag {
+    font-size: 10px; font-weight: 600;
+    padding: 4px 9px; border-radius: 3px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    line-height: 1;
+  }
+  .tag-pri-high   { background: var(--burgundy-bg); color: var(--burgundy); }
+  .tag-pri-medium { background: var(--gold-bg);     color: var(--gold); }
+  .tag-pri-low    { background: var(--teal-bg);     color: var(--teal-ink); }
+  .tag-owner-marketing  { background: rgba(22,20,15,0.06); color: var(--ink); }
+  .tag-owner-engineering{ background: rgba(22,20,15,0.06); color: var(--ink); }
+  .tag-owner-product    { background: rgba(22,20,15,0.06); color: var(--ink); }
+  .tag-owner-content    { background: rgba(22,20,15,0.06); color: var(--ink); }
+  @media (max-width: 1100px) { .pa-grid { grid-template-columns: repeat(2, 1fr); } }
+
+  /* ── Split row (timing + revenue) ───────────── */
+  .split-row {
+    display: grid; grid-template-columns: 2fr 1fr;
+    gap: 14px;
+  }
+  .split-card {
+    padding: 22px 24px;
+    background: var(--paper-3);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+  }
+  .split-head {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 14px; flex-wrap: wrap; gap: 10px;
+  }
+  .split-title {
+    font-size: 11px; font-weight: 500;
+    color: var(--ink-3); letter-spacing: -0.005em;
+  }
+  .split-legend { display: flex; gap: 14px; font-size: 12px; color: var(--ink-2); }
+  .split-legend .legend-dot {
+    display: inline-block; width: 8px; height: 8px;
+    border-radius: 50%; margin-right: 6px;
+    vertical-align: middle;
+  }
+  .stacked-bar {
+    display: flex; height: 14px; border-radius: 2px; overflow: hidden;
+    gap: 2px; margin-bottom: 12px;
+  }
+  .stacked-bar > div { transition: width 0.3s ease; }
+  .split-foot { font-size: 12px; color: var(--ink-3); line-height: 1.6; }
+
+  .revenue-card {
+    padding: 22px 24px;
+    background: var(--paper-3);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--gold);
+    border-radius: 4px;
+    display: flex; flex-direction: column;
+  }
+  .revenue-label {
+    font-size: 11px; font-weight: 500;
+    color: var(--ink-3); margin-bottom: 12px;
+  }
+  .revenue-value {
+    font-size: 44px; font-weight: 600;
+    color: var(--ink); line-height: 1; letter-spacing: -0.04em;
+  }
+  .revenue-prev { font-size: 11.5px; color: var(--ink-3); margin-top: 4px; }
+  .revenue-foot { font-size: 11.5px; color: var(--ink-3); margin-top: auto; padding-top: 12px; line-height: 1.55; }
+
+  @media (max-width: 900px) { .split-row { grid-template-columns: 1fr; } }
+
+  /* ── Counterintuitive ────────────────────────── */
+  .ci-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .ci {
+    padding: 22px 24px;
+    background: var(--paper-3);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--plum);
+    border-radius: 4px;
+  }
+  .ci-eyebrow {
+    font-size: 11px; font-weight: 600; color: var(--plum);
+    letter-spacing: -0.005em; margin-bottom: 10px;
+    display: inline-flex; align-items: center; gap: 7px;
+  }
+  .ci-eyebrow::before {
+    content: ''; width: 5px; height: 5px; border-radius: 50%;
+    background: var(--plum); display: inline-block;
+  }
+  .ci-obs {
+    font-size: 14.5px; font-weight: 600; line-height: 1.5;
+    color: var(--ink); margin-bottom: 12px; letter-spacing: -0.01em;
+  }
+  .ci-block {
+    font-size: 12.5px; color: var(--ink-2); line-height: 1.6;
+    padding-top: 10px; margin-top: 10px;
+    border-top: 1px solid var(--rule);
+  }
+  .ci-block-label {
+    display: block; font-size: 10px; color: var(--ink-3); font-weight: 500;
+    letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 4px;
+  }
+  @media (max-width: 800px) { .ci-grid { grid-template-columns: 1fr; } }
+
+  /* ── Top questions ──────────────────────────── */
+  .questions { padding: 8px 0; }
+  .q-row {
+    display: flex; gap: 18px;
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .q-row:last-child { border-bottom: none; }
+  .q-rank {
+    font-size: 22px; font-weight: 600; color: var(--ink-3);
+    min-width: 30px; line-height: 1.3; letter-spacing: -0.04em;
+    font-feature-settings: 'tnum';
+  }
+  .q-body { flex: 1; }
+  .q-text {
+    font-size: 14px; font-weight: 500;
+    color: var(--ink); line-height: 1.5;
+    margin-bottom: 8px; letter-spacing: -0.005em;
+  }
+  .q-meta {
+    display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+    font-size: 11.5px;
+  }
+  .q-count { color: var(--ink-3); font-weight: 500; }
+  .q-mini-tag {
+    font-size: 10px; font-weight: 600;
+    padding: 3px 8px; border-radius: 3px;
+    letter-spacing: 0.04em; text-transform: uppercase;
+    line-height: 1;
+  }
+  .q-trend-up   { background: var(--burgundy-bg); color: var(--burgundy); }
+  .q-trend-flat { background: rgba(22,20,15,0.06); color: var(--ink-3); }
+  .q-trend-new  { background: var(--plum-bg); color: var(--plum); }
+  .q-ai-good  { background: var(--teal-bg); color: var(--teal-ink); }
+  .q-ai-bad   { background: var(--burgundy-bg); color: var(--burgundy); }
+  .q-product {
+    background: rgba(22,20,15,0.04); color: var(--ink-2);
+    border: 1px solid var(--rule);
+  }
+
+  /* ── Products table ─────────────────────────── */
+  .table-wrap { overflow-x: auto; }
+  table.products {
+    width: 100%; border-collapse: collapse;
+    background: var(--paper-3);
+  }
+  table.products th {
+    text-align: left;
+    font-size: 10.5px; font-weight: 500;
+    color: var(--ink-3);
+    letter-spacing: 0.04em; text-transform: uppercase;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--rule);
+    background: var(--paper-2);
+  }
+  table.products th.center, table.products td.center { text-align: center; }
+  table.products tr.product-row {
+    cursor: pointer;
+    transition: background 0.15s ease;
+    border-bottom: 1px solid var(--rule);
+  }
+  table.products tr.product-row:hover { background: var(--paper-2); }
+  table.products tr.product-row:last-child { border-bottom: none; }
+  table.products td { padding: 16px 18px; vertical-align: middle; }
+  .health-dot {
+    display: inline-block; width: 8px; height: 8px;
+    border-radius: 50%; margin-right: 10px;
+    vertical-align: middle;
+  }
+  .product-name { font-weight: 600; color: var(--ink); }
+  .scans-num { font-weight: 600; color: var(--teal-ink); }
+  .eng-num   { font-weight: 500; color: var(--ink); }
+  .sentiment-bar {
+    display: flex; height: 5px; border-radius: 2px; overflow: hidden;
+    gap: 2px; margin-bottom: 4px; min-width: 110px;
+  }
+  .sentiment-bar > div { border-radius: 1px; }
+  .sentiment-nums { font-size: 10.5px; font-weight: 500; }
+  .sentiment-nums .pos { color: var(--teal-ink); }
+  .sentiment-nums .neu { color: var(--ink-3); }
+  .sentiment-nums .neg { color: var(--burgundy); }
+  .ai-num { font-weight: 600; }
+  .ai-num.good { color: var(--teal-ink); }
+  .ai-num.warn { color: var(--gold); }
+  .ai-num.bad  { color: var(--burgundy); }
+  .pain-text { color: var(--ink-2); font-size: 12.5px; }
+  .chev-cell { color: var(--ink-3); width: 32px; }
+
+  /* ── Filters ────────────────────────────────── */
+  .filters {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .filter-btn {
+    background: transparent; border: 1px solid var(--rule-2);
+    color: var(--ink-2);
+    padding: 8px 14px; border-radius: 4px;
+    font-size: 12.5px; font-weight: 500;
+    letter-spacing: -0.005em;
+    cursor: pointer;
+    font-family: 'General Sans', sans-serif;
+    transition: all 0.15s ease;
+    display: inline-flex; align-items: center; gap: 7px;
+  }
+  .filter-btn:hover { border-color: var(--ink); color: var(--ink); }
+  .filter-btn.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .filter-dot { width: 7px; height: 7px; border-radius: 50%; }
+
+  .back-btn {
+    background: transparent; border: 1px solid var(--rule-2);
+    color: var(--ink); padding: 8px 14px; border-radius: 4px;
+    font-size: 12.5px; font-weight: 500;
+    cursor: pointer; font-family: 'General Sans', sans-serif;
+    margin-bottom: 18px;
+    display: inline-flex; align-items: center; gap: 7px;
+  }
+  .back-btn:hover { background: var(--ink); color: var(--paper); }
+
+  /* ── Product detail ─────────────────────────── */
+  .view { transition: opacity 0.25s ease; }
+  .view.hidden { display: none; }
+  .product-detail-card { display: none; margin-bottom: 16px; }
+  .product-detail-card.visible { display: block; animation: fadeUp 0.3s ease both; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .pdc {
+    padding: 28px 32px;
+    background: var(--paper-3);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+  }
+  .pdc-head {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: 16px; flex-wrap: wrap; gap: 14px;
+  }
+  .pdc-title-row {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .pdc-title {
+    font-size: 26px; font-weight: 600; letter-spacing: -0.03em;
+    color: var(--ink);
+  }
+  .pdc-status {
+    font-size: 10.5px; font-weight: 600; padding: 4px 10px;
+    border-radius: 3px; letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  .pdc-status-healthy { background: var(--teal-bg); color: var(--teal-ink); }
+  .pdc-status-watch   { background: var(--gold-bg); color: var(--gold); }
+  .pdc-status-critical{ background: var(--burgundy-bg); color: var(--burgundy); }
+  .pdc-meta {
+    display: flex; gap: 22px; font-size: 13px; color: var(--ink-2);
+    flex-wrap: wrap;
+  }
+  .pdc-meta strong { color: var(--ink); font-weight: 600; }
+  .pdc-reason {
+    font-size: 13px; color: var(--ink-2); font-style: italic;
+    margin: 8px 0 18px; line-height: 1.65;
+    padding-left: 14px; border-left: 2px solid var(--rule-2);
+  }
+  .pdc-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr);
+    gap: 18px; margin-top: 22px; padding-top: 22px;
+    border-top: 1px solid var(--rule);
+  }
+  .pdc-col-head {
+    font-size: 10.5px; font-weight: 600; letter-spacing: 0.04em;
+    text-transform: uppercase; color: var(--ink-3); margin-bottom: 10px;
+  }
+  .pdc-lead { font-size: 13.5px; color: var(--ink); line-height: 1.6; margin-bottom: 12px; font-weight: 500; }
+  .pill-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pill {
+    font-size: 11.5px; font-weight: 500; padding: 5px 10px;
+    border-radius: 3px;
+    background: var(--paper-2); color: var(--ink-2);
+    border: 1px solid var(--rule);
+  }
+  .pill.pain { background: var(--burgundy-bg); color: var(--burgundy); border-color: transparent; }
+  .pill.unanswered { background: var(--gold-bg); color: var(--gold); border-color: transparent; }
+  .pill.upsell { background: var(--teal-bg); color: var(--teal-ink); border-color: transparent; }
+  .pdc-section { margin-top: 22px; padding-top: 22px; border-top: 1px solid var(--rule); }
+  .pdc-mkt-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 14px; }
+  .pdc-mkt-col-head {
+    font-size: 11px; font-weight: 600; letter-spacing: -0.005em;
+    margin-bottom: 8px;
+  }
+  .mkt-love     { color: var(--teal-ink); }
+  .mkt-objections { color: var(--burgundy); }
+  .mkt-content  { color: var(--gold); }
+  .pdc-mkt-item {
+    font-size: 12.5px; color: var(--ink-2); line-height: 1.55;
+    margin-bottom: 6px; padding-left: 12px; position: relative;
+  }
+  .pdc-mkt-item::before {
+    content: ''; position: absolute; left: 0; top: 8px;
+    width: 4px; height: 1px; background: var(--ink-3);
+  }
+  .pdc-summary {
+    font-size: 13px; color: var(--ink-2); line-height: 1.7;
+    margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--rule);
+  }
+  @media (max-width: 800px) { .pdc-grid, .pdc-mkt-grid, .kpi-grid { grid-template-columns: 1fr; } }
+
+  /* ── Footer ─────────────────────────────────── */
+  .footer {
+    margin-top: 50px; padding-top: 22px;
+    border-top: 1px solid var(--rule);
+    display: flex; justify-content: space-between;
+    font-size: 11px; color: var(--ink-3);
+    flex-wrap: wrap; gap: 8px; letter-spacing: -0.005em;
+  }
+  .footer a { color: var(--ink-2); text-decoration: none; border-bottom: 1px solid var(--rule); }
+  .footer a:hover { color: var(--ink); border-bottom-color: var(--ink); }
+</style>
+</head>
+<body>
+<div class="grain"></div>
+<div class="wrap">
+
+  <!-- ─── Brand bar ─── -->
+  <div class="brand-bar">
+    <div class="brand">
+      <div class="brand-logo" aria-label="SQU">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="505 840 290 325">
+          <path class="logo-teal" d="M741.49,951.21L667.5,989.6c-20.01,10.38-40.96,13.83-55.71,8.35c-22.21-8.25-18.6-31.27-0.04-45.39c38.02-28.92,103.18-40.76,147.29-24.51c5.37,1.97,10.15,4.26,14.37,6.81l36.71-19.06c-9.18-9.04-21.87-16.84-37.97-22.76c-66.42-24.47-165.71-7.94-221.78,36.91c-51.44,41.16-48.63,91.86,3.5,118.84l73.99-38.38c20.01-10.38,40.96-13.83,55.71-8.35c22.21,8.25,18.6,31.27,0.04,45.39c-38.02,28.92-103.18,40.76-147.29,24.51c-5.37-1.97-10.15-4.26-14.37-6.81l-36.71,19.06c9.18,9.04,21.87,16.84,37.97,22.76c66.42,24.47,165.71,7.94,221.78-36.91C796.42,1028.9,793.62,978.19,741.49,951.21z"/>
+          <path class="logo-contrast" d="M626.92,1132.99l158.84-90.88c2.3-1.31,4.49-0.22,4.43,2.3c-0.41,15.94-9.84,33.35-28.79,49.69c-33.23,28.65-86.51,46.04-134.91,46.72C622.85,1140.86,623.17,1135.14,626.92,1132.99z"/>
+          <path class="logo-teal"     d="M691.03,1152.52l85.25-48.78c1.23-0.71,2.41-0.12,2.38,1.23c-0.22,8.55-5.28,17.9-15.45,26.67c-17.83,15.38-46.43,24.71-72.41,25.07C688.84,1156.74,689.01,1153.67,691.03,1152.52z"/>
+          <path class="logo-contrast" d="M668.43,867.01l-158.84,90.88c-2.3,1.31-4.49,0.22-4.43-2.3c0.41-15.94,9.84-33.35,28.79-49.69c33.23-28.65,86.51-46.04,134.91-46.72C672.5,859.14,672.19,864.86,668.43,867.01z"/>
+          <path class="logo-teal"     d="M604.32,847.48l-85.25,48.78c-1.23,0.71-2.41,0.12-2.38-1.23c0.22-8.55,5.28-17.9,15.45-26.67c17.83-15.38,46.43-24.71,72.41-25.07C606.51,843.26,606.34,846.33,604.32,847.48z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">SQU Intelligence <span class="dim">· Aura</span></div>
+        <div class="period-sub">Week 18 · May 4 — May 11, 2026</div>
+      </div>
+    </div>
+    <div class="live-badge">
+      <span class="live-dot"></span>
+      <span>System live · 1,847 conversations this week</span>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <!-- DASHBOARD VIEW                               -->
+  <!-- ═══════════════════════════════════════════ -->
+  <div id="dashboard-view" class="view">
+
+    <!-- KPI grid -->
+    <div class="kpi-grid">
+      <div class="kpi">
+        <span class="kpi-dot" style="background: var(--teal);"></span>
+        <div class="kpi-label">Total scans</div>
+        <div class="kpi-value">1,847</div>
+        <div class="kpi-prev">was 1,612</div>
+        <div class="kpi-delta up">▲ 14.5% WoW</div>
+      </div>
+      <div class="kpi">
+        <span class="kpi-dot" style="background: var(--teal);"></span>
+        <div class="kpi-label">AI resolution</div>
+        <div class="kpi-value">89<span class="unit">%</span></div>
+        <div class="kpi-prev">was 84%</div>
+        <div class="kpi-delta up">▲ 5 pts WoW</div>
+        <div class="kpi-sub">1,644 conversations resolved</div>
+      </div>
+      <div class="kpi">
+        <span class="kpi-dot" style="background: var(--gold);"></span>
+        <div class="kpi-label">Buy intent triggered</div>
+        <div class="kpi-value">412</div>
+        <div class="kpi-prev">was 287</div>
+        <div class="kpi-delta up">▲ 43.5% WoW</div>
+        <div class="kpi-sub">38% CTR · ~€48k revenue impact</div>
+      </div>
+    </div>
+
+    <!-- Biggest change hero -->
+    <div class="hero">
+      <div class="hero-eyebrow">
+        <span class="gold-dot"></span>
+        This week's biggest change
+      </div>
+      <div class="hero-headline">
+        Aura Go owners are the loudest segment this week, 31% of all conversations.
+        Most of them are asking if it survives the beach, the pool, or a flight.
+        Pre-purchase customers are bouncing on a single missing answer: "where can I take this?"
+      </div>
+      <div class="hero-rec">
+        <strong>Recommendation:</strong> Run a 2-week paid push on Meta + IG with sand, pool, and travel-bag footage,
+        and add a "Where can I take it?" section to the Aura Go product page.
+        Estimated lift: <strong>+€18k in recovered buy intent</strong> based on this week's scan volume.
+      </div>
+    </div>
+
+    <!-- Prioritized actions -->
+    <div class="section-gap">
+      <div class="sec-label-row">
+        <span class="sec-label"><span class="gold-dot"></span>Prioritized actions</span>
+        <span class="sec-label-sub">Ranked by impact</span>
+      </div>
+      <div class="pa-grid">
+
+        <div class="pa">
+          <span class="pa-corner-dot" style="background: var(--burgundy);"></span>
+          <div class="pa-title">Launch a beach &amp; travel campaign for Aura Go this week.</div>
+          <div class="pa-body">
+            <strong>210 customers</strong> asked "can I take this to the beach?" before buying.
+            Spin up a 2-week paid campaign on Meta + IG with sand and pool footage.
+            Add an outdoor section to the product page.
+          </div>
+          <div class="pa-tags">
+            <span class="tag tag-pri-high">High</span>
+            <span class="tag tag-owner-marketing">Marketing</span>
+          </div>
+        </div>
+
+        <div class="pa">
+          <span class="pa-corner-dot" style="background: var(--burgundy);"></span>
+          <div class="pa-title">Open a P0 ticket: Aura Gen II pairing fails on iOS 18.4.</div>
+          <div class="pa-body">
+            <strong>88 owners</strong> reported pairing failures starting May 2.
+            Zero reports the week before, likely a single-day regression after the May 1 firmware push.
+            Loop in product + QA today.
+          </div>
+          <div class="pa-tags">
+            <span class="tag tag-pri-high">High</span>
+            <span class="tag tag-owner-engineering">Engineering</span>
+          </div>
+        </div>
+
+        <div class="pa">
+          <span class="pa-corner-dot" style="background: var(--gold);"></span>
+          <div class="pa-title">Add a matte black Aura Speaker Pro finish to next quarter's roadmap.</div>
+          <div class="pa-body">
+            <strong>74 pre-purchase requests</strong> for matte black this week, up from 0.
+            Customers explicitly state they would buy if released.
+            Validate with a product-team poll.
+          </div>
+          <div class="pa-tags">
+            <span class="tag tag-pri-medium">Medium</span>
+            <span class="tag tag-owner-product">Product</span>
+          </div>
+        </div>
+
+        <div class="pa">
+          <span class="pa-corner-dot" style="background: var(--gold);"></span>
+          <div class="pa-title">Publish a 60-second "how to pair Aura Gen II" video on the product page.</div>
+          <div class="pa-body">
+            <strong>471 post-purchase questions</strong> are about first-time pairing.
+            Customers retry on average 3 times before scanning.
+            A short video deflects ~2,800 support tickets per month.
+          </div>
+          <div class="pa-tags">
+            <span class="tag tag-pri-medium">Medium</span>
+            <span class="tag tag-owner-content">Content</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Split row: timing + revenue -->
+    <div class="section-gap">
+      <div class="split-row">
+        <div class="split-card">
+          <div class="split-head">
+            <span class="split-title">Question timing</span>
+            <div class="split-legend">
+              <span><span class="legend-dot" style="background: var(--teal);"></span>Pre-purchase 38%</span>
+              <span><span class="legend-dot" style="background: var(--gold);"></span>Post-purchase 62%</span>
+            </div>
+          </div>
+          <div class="stacked-bar">
+            <div style="width: 38%; background: var(--teal);"></div>
+            <div style="width: 62%; background: var(--gold);"></div>
+          </div>
+          <div class="split-foot">
+            Before buying vs. after buying. Shift toward pre-purchase suggests funnel leaks.
+            Shift toward post-purchase suggests onboarding or support gaps.
+            Pre-purchase up 9 pts WoW, customers are evaluating Aura more aggressively this week.
+          </div>
+        </div>
+        <div class="revenue-card">
+          <div class="revenue-label">Est. revenue potential</div>
+          <div class="revenue-value">€48,420</div>
+          <div class="revenue-prev">was €31,840</div>
+          <div class="revenue-foot">
+            Based on 412 buy-intent signals, product price, and a 5% assumed conversion rate (luxury audio).
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top questions -->
+    <div class="section-gap">
+      <div class="sec-label-row">
+        <span class="sec-label"><span class="gold-dot"></span>Top questions this week</span>
+      </div>
+      <div class="surface questions">
+        <div class="q-row">
+          <div class="q-rank">1</div>
+          <div class="q-body">
+            <div class="q-text">"Can I take this to the beach?"</div>
+            <div class="q-meta">
+              <span class="q-count">210× asked</span>
+              <span class="q-mini-tag q-trend-up">▲ Up 89%</span>
+              <span class="q-mini-tag q-ai-good">AI resolved 188/210</span>
+              <span class="q-mini-tag q-product">Aura Go</span>
+            </div>
+          </div>
+        </div>
+        <div class="q-row">
+          <div class="q-rank">2</div>
+          <div class="q-body">
+            <div class="q-text">"Why isn't my Gen II pairing with my iPhone?"</div>
+            <div class="q-meta">
+              <span class="q-count">88× asked</span>
+              <span class="q-mini-tag q-trend-new">✦ New</span>
+              <span class="q-mini-tag q-ai-bad">AI resolved 12/88</span>
+              <span class="q-mini-tag q-product">Aura Gen II</span>
+            </div>
+          </div>
+        </div>
+        <div class="q-row">
+          <div class="q-rank">3</div>
+          <div class="q-body">
+            <div class="q-text">"How do I connect the Bar to my TV?"</div>
+            <div class="q-meta">
+              <span class="q-count">156× asked</span>
+              <span class="q-mini-tag q-trend-flat">Flat</span>
+              <span class="q-mini-tag q-ai-good">AI resolved 142/156</span>
+              <span class="q-mini-tag q-product">Aura Bar</span>
+            </div>
+          </div>
+        </div>
+        <div class="q-row">
+          <div class="q-rank">4</div>
+          <div class="q-body">
+            <div class="q-text">"Can I pair two of these in stereo?"</div>
+            <div class="q-meta">
+              <span class="q-count">89× asked</span>
+              <span class="q-mini-tag q-trend-up">▲ Up 31%</span>
+              <span class="q-mini-tag q-ai-good">AI resolved 81/89</span>
+              <span class="q-mini-tag q-product">Aura Speaker Ultimate</span>
+            </div>
+          </div>
+        </div>
+        <div class="q-row">
+          <div class="q-rank">5</div>
+          <div class="q-body">
+            <div class="q-text">"Does it come in matte black?"</div>
+            <div class="q-meta">
+              <span class="q-count">74× asked</span>
+              <span class="q-mini-tag q-trend-new">✦ New</span>
+              <span class="q-mini-tag q-ai-good">AI resolved 74/74</span>
+              <span class="q-mini-tag q-product">Aura Speaker Pro</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Products overview -->
+    <div class="section-gap">
+      <div class="sec-label-row">
+        <span class="sec-label"><span class="gold-dot"></span>Products overview</span>
+        <span class="sec-label-sub">Click a product to drill in</span>
+      </div>
+      <div class="surface table-wrap">
+        <table class="products">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th class="center">Scans</th>
+              <th class="center">Engagement</th>
+              <th>Sentiment</th>
+              <th class="center">AI resolved</th>
+              <th>Top pain point</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="product-row" data-product="0">
+              <td><span class="health-dot" style="background: var(--teal);"></span><span class="product-name">Aura Speaker Ultimate</span></td>
+              <td class="center"><span class="scans-num">612</span></td>
+              <td class="center"><span class="eng-num">4.1×</span></td>
+              <td>
+                <div class="sentiment-bar">
+                  <div style="width: 71%; background: var(--teal);"></div>
+                  <div style="width: 22%; background: var(--ink-3);"></div>
+                  <div style="width: 7%; background: var(--burgundy);"></div>
+                </div>
+                <div class="sentiment-nums"><span class="pos">71%</span> · <span class="neu">22%</span> · <span class="neg">7%</span></div>
+              </td>
+              <td class="center"><span class="ai-num good">94%</span></td>
+              <td><span class="pain-text">Stereo-pairing setup is confusing for first-time owners.</span></td>
+              <td class="chev-cell">→</td>
+            </tr>
+            <tr class="product-row" data-product="1">
+              <td><span class="health-dot" style="background: var(--teal);"></span><span class="product-name">Aura Speaker Pro</span></td>
+              <td class="center"><span class="scans-num">384</span></td>
+              <td class="center"><span class="eng-num">3.8×</span></td>
+              <td>
+                <div class="sentiment-bar">
+                  <div style="width: 78%; background: var(--teal);"></div>
+                  <div style="width: 18%; background: var(--ink-3);"></div>
+                  <div style="width: 4%; background: var(--burgundy);"></div>
+                </div>
+                <div class="sentiment-nums"><span class="pos">78%</span> · <span class="neu">18%</span> · <span class="neg">4%</span></div>
+              </td>
+              <td class="center"><span class="ai-num good">92%</span></td>
+              <td><span class="pain-text">Customers want a matte black finish, currently only available in white.</span></td>
+              <td class="chev-cell">→</td>
+            </tr>
+            <tr class="product-row" data-product="2">
+              <td><span class="health-dot" style="background: var(--gold);"></span><span class="product-name">Aura Go</span></td>
+              <td class="center"><span class="scans-num">569</span></td>
+              <td class="center"><span class="eng-num">5.2×</span></td>
+              <td>
+                <div class="sentiment-bar">
+                  <div style="width: 65%; background: var(--teal);"></div>
+                  <div style="width: 24%; background: var(--ink-3);"></div>
+                  <div style="width: 11%; background: var(--burgundy);"></div>
+                </div>
+                <div class="sentiment-nums"><span class="pos">65%</span> · <span class="neu">24%</span> · <span class="neg">11%</span></div>
+              </td>
+              <td class="center"><span class="ai-num good">89%</span></td>
+              <td><span class="pain-text">Heavy travel and water-resistance questions, "where can I take it?" leaks pre-purchase.</span></td>
+              <td class="chev-cell">→</td>
+            </tr>
+            <tr class="product-row" data-product="3">
+              <td><span class="health-dot" style="background: var(--burgundy);"></span><span class="product-name">Aura Gen II</span></td>
+              <td class="center"><span class="scans-num">134</span></td>
+              <td class="center"><span class="eng-num">6.9×</span></td>
+              <td>
+                <div class="sentiment-bar">
+                  <div style="width: 41%; background: var(--teal);"></div>
+                  <div style="width: 29%; background: var(--ink-3);"></div>
+                  <div style="width: 30%; background: var(--burgundy);"></div>
+                </div>
+                <div class="sentiment-nums"><span class="pos">41%</span> · <span class="neu">29%</span> · <span class="neg">30%</span></div>
+              </td>
+              <td class="center"><span class="ai-num bad">67%</span></td>
+              <td><span class="pain-text">Pairing failures since May 2 firmware push, likely an iOS 18.4 regression.</span></td>
+              <td class="chev-cell">→</td>
+            </tr>
+            <tr class="product-row" data-product="4">
+              <td><span class="health-dot" style="background: var(--teal);"></span><span class="product-name">Aura Bar</span></td>
+              <td class="center"><span class="scans-num">148</span></td>
+              <td class="center"><span class="eng-num">4.6×</span></td>
+              <td>
+                <div class="sentiment-bar">
+                  <div style="width: 81%; background: var(--teal);"></div>
+                  <div style="width: 15%; background: var(--ink-3);"></div>
+                  <div style="width: 4%; background: var(--burgundy);"></div>
+                </div>
+                <div class="sentiment-nums"><span class="pos">81%</span> · <span class="neu">15%</span> · <span class="neg">4%</span></div>
+              </td>
+              <td class="center"><span class="ai-num good">91%</span></td>
+              <td><span class="pain-text">"How do I connect this to my TV?" eARC vs. ARC confusion is the dominant question.</span></td>
+              <td class="chev-cell">→</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <!-- PRODUCT DETAIL VIEW                          -->
+  <!-- ═══════════════════════════════════════════ -->
+  <div id="product-view" class="view hidden">
+    <button class="back-btn" onclick="showDashboard()">← Back to dashboard</button>
+    <div class="filters" id="filters"></div>
+
+    <!-- Product 0: Speaker Ultimate -->
+    <div class="product-detail-card" data-product="0">
+      <div class="pdc">
+        <div class="pdc-head">
+          <div>
+            <div class="pdc-title-row">
+              <span class="pdc-title">Aura Speaker Ultimate</span>
+              <span class="pdc-status pdc-status-healthy">Healthy</span>
+            </div>
+            <div class="pdc-meta">
+              <span>Scans <strong>612</strong></span>
+              <span>Engagement <strong>4.1×</strong></span>
+              <span>AI resolved <strong>94%</strong></span>
+              <span>Buy intent <strong>88</strong></span>
+              <span>Card CTR <strong>14%</strong></span>
+            </div>
+          </div>
+        </div>
+        <div class="pdc-reason">
+          High volume, high resolution, mostly positive sentiment. The only friction is stereo pairing
+          setup, which 30% of new owners ask about. A short setup video would defuse most of it.
+        </div>
+
+        <div class="sentiment-bar" style="height: 8px; margin-top: 16px;">
+          <div style="width: 71%; background: var(--teal);"></div>
+          <div style="width: 22%; background: var(--ink-3);"></div>
+          <div style="width: 7%; background: var(--burgundy);"></div>
+        </div>
+        <div style="font-size: 12.5px; color: var(--ink-2); margin-top: 8px;">
+          ▲ 71% positive · ● 22% neutral · ▼ 7% negative
+        </div>
+
+        <div class="pdc-grid">
+          <div>
+            <div class="pdc-col-head">Pain points (3)</div>
+            <div class="pdc-lead">First-time stereo pairing is the dominant frustration.</div>
+            <div class="pill-list">
+              <span class="pill pain">Stereo pairing fails first try</span>
+              <span class="pill pain">App not finding speaker</span>
+              <span class="pill pain">Wi-Fi 6 setup issues</span>
+            </div>
+          </div>
+          <div>
+            <div class="pdc-col-head">Unanswered (1)</div>
+            <div class="pdc-lead">"Can I use it as a Roon endpoint with HQPlayer?" — niche audiophile request.</div>
+            <div class="pill-list">
+              <span class="pill unanswered">HQPlayer compatibility</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="pdc-section">
+          <div class="pdc-col-head">Upsell signals</div>
+          <div class="pill-list" style="margin-top: 8px;">
+            <span class="pill upsell">12 customers asked about adding a second one for stereo</span>
+            <span class="pill upsell">7 customers asked if it pairs with the Aura Bar</span>
+          </div>
+        </div>
+
+        <div class="pdc-section">
+          <div class="pdc-col-head">Marketing signals</div>
+          <div class="pdc-mkt-grid">
+            <div>
+              <div class="pdc-mkt-col-head mkt-love">Customers love</div>
+              <div class="pdc-mkt-item">"It's the first speaker that made me cry listening to my own playlist."</div>
+              <div class="pdc-mkt-item">Bass extension at low volume, "fills the room without being loud."</div>
+              <div class="pdc-mkt-item">Industrial design, repeatedly compared to museum pieces.</div>
+            </div>
+            <div>
+              <div class="pdc-mkt-col-head mkt-objections">Objections</div>
+              <div class="pdc-mkt-item">Price compared to Sonos Era 300, customers expect a clearer answer.</div>
+              <div class="pdc-mkt-item">No HDMI input, surprising for some at this price point.</div>
+            </div>
+            <div>
+              <div class="pdc-mkt-col-head mkt-content">Content opportunities</div>
+              <div class="pdc-mkt-item">A side-by-side blind listening test vs. Sonos and KEF LSX II.</div>
+              <div class="pdc-mkt-item">A "how to set up stereo pairing in 90 seconds" video.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pdc-summary">
+          The flagship is doing what it should: drawing audiophile attention and mostly resolving itself.
+          The action items are content-shaped, not product-shaped. A setup video and a comparison piece
+          would lift conversion meaningfully without engineering effort.
+        </div>
+      </div>
+    </div>
+
+    <!-- Product 1: Speaker Pro -->
+    <div class="product-detail-card" data-product="1">
+      <div class="pdc">
+        <div class="pdc-head">
+          <div>
+            <div class="pdc-title-row">
+              <span class="pdc-title">Aura Speaker Pro</span>
+              <span class="pdc-status pdc-status-healthy">Healthy</span>
+            </div>
+            <div class="pdc-meta">
+              <span>Scans <strong>384</strong></span>
+              <span>Engagement <strong>3.8×</strong></span>
+              <span>AI resolved <strong>92%</strong></span>
+              <span>Buy intent <strong>52</strong></span>
+              <span>Card CTR <strong>11%</strong></span>
+            </div>
+          </div>
+        </div>
+        <div class="pdc-reason">
+          Healthy across the board. The single dominant signal is a color preference, 74 customers
+          this week asked specifically about a matte black finish that doesn't exist yet.
+        </div>
+
+        <div class="pdc-grid">
+          <div>
+            <div class="pdc-col-head">Pain points (2)</div>
+            <div class="pdc-lead">Mostly aesthetic, not functional.</div>
+            <div class="pill-list">
+              <span class="pill pain">Wants matte black instead of white</span>
+              <span class="pill pain">Wall mount sold separately frustrates buyers</span>
+            </div>
+          </div>
+          <div>
+            <div class="pdc-col-head">Unanswered (0)</div>
+            <div class="pdc-lead">No outstanding gaps in the knowledge base.</div>
+            <div class="pill-list"></div>
+          </div>
+        </div>
+
+        <div class="pdc-section">
+          <div class="pdc-col-head">Upsell signals</div>
+          <div class="pill-list" style="margin-top: 8px;">
+            <span class="pill upsell">23 customers asked if Wall Mount is included</span>
+            <span class="pill upsell">9 customers asked about pairing with Speaker Ultimate (cannot, models must match)</span>
+          </div>
+        </div>
+
+        <div class="pdc-section">
+          <div class="pdc-col-head">Marketing signals</div>
+          <div class="pdc-mkt-grid">
+            <div>
+              <div class="pdc-mkt-col-head mkt-love">Customers love</div>
+              <div class="pdc-mkt-item">Compact form factor, "fits anywhere without dominating the room."</div>
+              <div class="pdc-mkt-item">Pricing relative to the Ultimate, "70% of the sound at 60% of the price."</div>
+            </div>
+            <div>
+              <div class="pdc-mkt-col-head mkt-objections">Objections</div>
+              <div class="pdc-mkt-item">No matte black option, multiple customers said this was their final blocker.</div>
+              <div class="pdc-mkt-item">Wall mount as a paid accessory feels stingy at this price point.</div>
+            </div>
+            <div>
+              <div class="pdc-mkt-col-head mkt-content">Content opportunities</div>
+              <div class="pdc-mkt-item">A "Pro vs. Ultimate" comparison guide with listening room recommendations.</div>
+              <div class="pdc-mkt-item">A waiting-list signup for matte black, capture the demand quantitatively.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pdc-summary">
+          A waiting list for matte black would convert quantitative demand into a roadmap argument.
+          Including the wall mount, or pricing it at €0 with a Pro purchase, would close objections without margin damage.
+        </div>
+      </div>
+    </div>
+
+    <!-- Product 2: Aura Go -->
+    <div class="product-detail-card" data-product="2">
+      <div class="pdc">
+        <div class="pdc-head">
+          <div>
+            <div class="pdc-title-row">
+              <span class="pdc-title">Aura Go</span>
+              <span class="pdc-status pdc-status-watch">Watch</span>
+            </div>
+            <div class="pdc-meta">
+              <span>Scans <strong>569</strong></span>
+              <span>Engagement <strong>5.2×</strong></span>
+              <span>AI resolved <strong>89%</strong></span>
+              <span>Buy intent <strong>134</strong></span>
+              <span>Card CTR <strong>22%</strong></span>
+            </div>
+          </div>
+        </div>
+        <div class="pdc-reason">
+          The most-engaged product this week and the source of this week's biggest unrecovered demand:
+          travel and water-resistance questions are the gating issue between scan and purchase.
+        </div>
+
+        <div class="pdc-grid">
+          <div>
+            <div class="pdc-col-head">Pain points (4)</div>
+            <div class="pdc-lead">"Where can I take it?" is leaking pre-purchase customers.</div>
+            <div class="pill-list">
+              <span class="pill pain">Beach &amp; sand exposure</span>
+              <span class="pill pain">Pool / splash use</span>
+              <span class="pill pain">Battery anxiety on flights</span>
+              <span class="pill pain">Dust ingress concerns</span>
+            </div>
+          </div>
+          <div>
+            <div class="pdc-col-head">Unanswered (2)</div>
+            <div class="pdc-lead">IPX4 is on the spec sheet but customers aren't reading it that way.</div>
+            <div class="pill-list">
+              <span class="pill unanswered">"What does IPX4 actually mean for me?"</span>
+              <span class="pill unanswered">"Is it carry-on safe with the battery?"</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="pdc-section">
+          <div class="pdc-col-head">Upsell signals</div>
+          <div class="pill-list" style="margin-top: 8px;">
+            <span class="pill upsell">63 customers asked about a travel case (Aura Cocoon)</span>
+            <span class="pill upsell">18 customers asked about using two in stereo via AirPlay 2</span>
+          </div>
+        </div>
+
+        <div class="pdc-section">
+          <div class="pdc-col-head">Marketing signals</div>
+          <div class="pdc-mkt-grid">
+            <div>
+              <div class="pdc-mkt-col-head mkt-love">Customers love</div>
+              <div class="pdc-mkt-item">360° sound, "I forget where the speaker is."</div>
+              <div class="pdc-mkt-item">Battery life, "lasted a full day at the beach without charging."</div>
+            </div>
+            <div>
+              <div class="pdc-mkt-col-head mkt-objections">Objections</div>
+              <div class="pdc-mkt-item">IPX4 not waterproof enough for pool use, multiple customers cite Bose SoundLink as the alternative.</div>
+              <div class="pdc-mkt-item">Price relative to "regular" portables.</div>
+            </div>
+            <div>
+              <div class="pdc-mkt-col-head mkt-content">Content opportunities</div>
+              <div class="pdc-mkt-item">A travel-day video, beach to bag to flight to hotel.</div>
+              <div class="pdc-mkt-item">A real-life splash test against IPX4 conditions.</div>
+              <div class="pdc-mkt-item">"Can I take this to..." section on the product page.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pdc-summary">
+          This is your biggest opportunity of the week. Customers want this product, they just need
+          permission to take it where they want to go. Bundle the Aura Cocoon at the same checkout
+          to lift basket size by ~€149 per converted customer.
+        </div>
+      </div>
+    </div>
+
+    <!-- Product 3: Gen II -->
+    <div class="product-detail-card" data-product="3">
+      <div class="pdc">
+        <div class="pdc-head">
+          <div>
+            <div class="pdc-title-row">
+              <span class="pdc-title">Aura Gen II</span>
+              <span class="pdc-status pdc-status-critical">Critical</span>
+            </div>
+            <div class="pdc-meta">
+              <span>Scans <strong>134</strong></span>
+              <span>Engagement <strong>6.9×</strong></span>
+              <span>AI resolved <strong>67%</strong></span>
+              <span>Buy intent <strong>9</strong></span>
+              <span>Card CTR <strong>3%</strong></span>
+            </div>
+          </div>
+        </div>
+        <div class="pdc-reason">
+          A regression starting May 2 has knocked AI resolution from 91% to 67% on this product alone.
+          88 of this week's conversations are pairing failures, almost all on iOS 18.4. Engagement is
+          high because customers are repeating the question, not because they're delighted.
+        </div>
+
+        <div class="pdc-grid">
+          <div>
+            <div class="pdc-col-head">Pain points (5)</div>
+            <div class="pdc-lead">A single root cause is generating multiple symptom variants.</div>
+            <div class="pill-list">
+              <span class="pill pain">Pairing fails on iOS 18.4 (88 reports)</span>
+              <span class="pill pain">Earbuds disconnect mid-call</span>
+              <span class="pill pain">App can't see earbuds in setup</span>
+              <span class="pill pain">Multipoint switch is unreliable</span>
+              <span class="pill pain">Charging case LED stays red</span>
+            </div>
+          </div>
+          <div>
+            <div class="pdc-col-head">Unanswered (3)</div>
+            <div class="pdc-lead">Customers are asking for a fix timeline we can't give yet.</div>
+            <div class="pill-list">
+              <span class="pill unanswered">"When will the fix ship?"</span>
+              <span class="pill unanswered">"Can I get a refund if you can't fix it?"</span>
+              <span class="pill unanswered">"Is Android affected too?"</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="pdc-section">
+          <div class="pdc-col-head">Marketing signals</div>
+          <div class="pdc-mkt-grid">
+            <div>
+              <div class="pdc-mkt-col-head mkt-love">Customers love</div>
+              <div class="pdc-mkt-item">Adaptive Noise Cancellation, "best ANC I've used outside Bose."</div>
+              <div class="pdc-mkt-item">Comfort, "wore them for a 9-hour flight without taking them out."</div>
+            </div>
+            <div>
+              <div class="pdc-mkt-col-head mkt-objections">Objections</div>
+              <div class="pdc-mkt-item">Pairing reliability is the dominant complaint right now (post-May 2).</div>
+              <div class="pdc-mkt-item">No Spatial Audio support yet, expected at this price.</div>
+            </div>
+            <div>
+              <div class="pdc-mkt-col-head mkt-content">Content opportunities</div>
+              <div class="pdc-mkt-item">A status page or top-of-page banner acknowledging the iOS 18.4 issue.</div>
+              <div class="pdc-mkt-item">A how-to-roll-back-firmware guide as a temporary workaround.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pdc-summary">
+          Open a P0 ticket today and ship a fix within the week. In the meantime, post a status
+          banner on the Gen II page acknowledging the issue. Silence here will erode trust faster
+          than the bug itself.
+        </div>
+      </div>
+    </div>
+
+    <!-- Product 4: Bar -->
+    <div class="product-detail-card" data-product="4">
+      <div class="pdc">
+        <div class="pdc-head">
+          <div>
+            <div class="pdc-title-row">
+              <span class="pdc-title">Aura Bar</span>
+              <span class="pdc-status pdc-status-healthy">Healthy</span>
+            </div>
+            <div class="pdc-meta">
+              <span>Scans <strong>148</strong></span>
+              <span>Engagement <strong>4.6×</strong></span>
+              <span>AI resolved <strong>91%</strong></span>
+              <span>Buy intent <strong>169</strong></span>
+              <span>Card CTR <strong>54%</strong></span>
+            </div>
+          </div>
+        </div>
+        <div class="pdc-reason">
+          Lowest scan volume, highest revenue impact. Customers who scan are already in upgrade mode,
+          conversion is dramatically higher than any other product. Most of the friction is HDMI/eARC literacy.
+        </div>
+
+        <div class="pdc-grid">
+          <div>
+            <div class="pdc-col-head">Pain points (3)</div>
+            <div class="pdc-lead">All TV-connectivity related, all answerable.</div>
+            <div class="pill-list">
+              <span class="pill pain">eARC vs. ARC confusion</span>
+              <span class="pill pain">TV not outputting Atmos by default</span>
+              <span class="pill pain">Wall-mount alignment under 65" TVs</span>
+            </div>
+          </div>
+          <div>
+            <div class="pdc-col-head">Unanswered (1)</div>
+            <div class="pdc-lead">Edge case: setting up with a Sky Q box.</div>
+            <div class="pill-list">
+              <span class="pill unanswered">"Does Sky Q pass-through Atmos?"</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="pdc-section">
+          <div class="pdc-col-head">Upsell signals</div>
+          <div class="pill-list" style="margin-top: 8px;">
+            <span class="pill upsell">31 customers asked about Wall Bracket</span>
+            <span class="pill upsell">14 customers asked about pairing with Speaker Ultimate as surrounds</span>
+          </div>
+        </div>
+
+        <div class="pdc-section">
+          <div class="pdc-col-head">Marketing signals</div>
+          <div class="pdc-mkt-grid">
+            <div>
+              <div class="pdc-mkt-col-head mkt-love">Customers love</div>
+              <div class="pdc-mkt-item">No external sub needed, "filled my apartment with bass without a separate box."</div>
+              <div class="pdc-mkt-item">Single cable to TV, "didn't need to call my brother-in-law to install it."</div>
+            </div>
+            <div>
+              <div class="pdc-mkt-col-head mkt-objections">Objections</div>
+              <div class="pdc-mkt-item">No rear-channel option, customers expect satellites at this price.</div>
+              <div class="pdc-mkt-item">Length of bar relative to smaller TVs (under 55").</div>
+            </div>
+            <div>
+              <div class="pdc-mkt-col-head mkt-content">Content opportunities</div>
+              <div class="pdc-mkt-item">A "set up Atmos in 4 minutes" video, picking up where TV manuals stop.</div>
+              <div class="pdc-mkt-item">A page-level matrix: which TV brand → which setting to enable Atmos.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pdc-summary">
+          Don't underestimate this product. Scan volume understates intent, customers don't scan
+          unless they're seriously considering. A short Atmos setup explainer and a clearer
+          wall-bracket bundle would push CTR even higher.
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ─── Footer ─── -->
+  <div class="footer">
+    <span>SQU Intelligence · Generated for Aura · Confidential</span>
+    <span>Powered by <a href="https://squ-template-chat.vercel.app/" target="_blank" rel="noopener">SQU</a></span>
+  </div>
+</div>
+
+<script>
+  const products = [
+    { name: 'Aura Speaker Ultimate', color: 'var(--teal)' },
+    { name: 'Aura Speaker Pro',      color: 'var(--teal)' },
+    { name: 'Aura Go',               color: 'var(--gold)' },
+    { name: 'Aura Gen II',           color: 'var(--burgundy)' },
+    { name: 'Aura Bar',              color: 'var(--teal)' }
+  ];
+
+  const dashboardView = document.getElementById('dashboard-view');
+  const productView   = document.getElementById('product-view');
+  const filtersBar    = document.getElementById('filters');
+
+  // Build filter buttons once
+  filtersBar.innerHTML =
+    `<button class="filter-btn active" data-filter="all">All products</button>` +
+    products.map((p, i) =>
+      `<button class="filter-btn" data-filter="${i}"><span class="filter-dot" style="background: ${p.color};"></span>${p.name}</button>`
+    ).join('');
+
+  function showProduct(idx) {
+    dashboardView.classList.add('hidden');
+    productView.classList.remove('hidden');
+    setFilter(idx);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function showDashboard() {
+    productView.classList.add('hidden');
+    dashboardView.classList.remove('hidden');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function setFilter(filter) {
+    document.querySelectorAll('.filter-btn').forEach(b => {
+      b.classList.toggle('active', String(b.getAttribute('data-filter')) === String(filter));
+    });
+    document.querySelectorAll('.product-detail-card').forEach(card => {
+      const idx = card.getAttribute('data-product');
+      const visible = filter === 'all' || String(filter) === String(idx);
+      card.classList.toggle('visible', visible);
+    });
+  }
+
+  // Click a product row to drill in
+  document.querySelectorAll('.product-row').forEach(row => {
+    row.addEventListener('click', () => {
+      showProduct(parseInt(row.getAttribute('data-product'), 10));
+    });
+  });
+
+  // Filter button clicks (stay on product view)
+  filtersBar.addEventListener('click', (e) => {
+    const btn = e.target.closest('.filter-btn');
+    if (!btn) return;
+    const filter = btn.getAttribute('data-filter');
+    setFilter(filter === 'all' ? 'all' : parseInt(filter, 10));
+  });
+</script>
+</body>
+</html>
